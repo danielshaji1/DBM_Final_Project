@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{pageTitle}} · Movie Watchlist and Review Tracker</title><link rel="stylesheet" href="/site.css">
+<link rel="icon" href="data:,"></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast"><div class="shell bar">
+<a class="brand" href="/" aria-label="Movie Watchlist and Review Tracker home"><i class="brand-icon" aria-hidden="true"></i>Movie<span>.</span></a>
+<nav aria-label="Main navigation">
+<a href="/" {{#discoverActive}}aria-current="page"{{/discoverActive}}>Discover</a>
+<a href="/watchlist" {{#watchlistActive}}aria-current="page"{{/watchlistActive}}>Watchlist</a>
+<a href="/reviews" {{#journalActive}}aria-current="page"{{/journalActive}}>My reviews</a>
+<a href="/community" {{#communityActive}}aria-current="page"{{/communityActive}}>Community</a>
+</nav>
+<div class="identity">{{#viewer}}<span class="handle">@{{viewer}}</span><form action="/logout" method="post">{{>token}}<button class="quiet">Sign out</button></form>{{/viewer}}{{^viewer}}<a class="button dark compact" href="/login">Sign in <span aria-hidden="true">↗</span></a>{{/viewer}}</div>
+</div></header><main id="main" class="shell main">
+{{#notice}}<p class="notice" role="status">{{notice}}</p>{{/notice}}

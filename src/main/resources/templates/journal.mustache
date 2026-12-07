@@ -1,0 +1,3 @@
+{{>head}}<div class="section-head page-head"><div><p class="kicker ink">Viewing journal</p><h1>My reviews</h1></div><span class="meta">{{count}} written</span></div>
+<div class="review-grid">{{#entries}}<article class="review tile"><div class="review-top"><small>{{reviewed}}</small><span class="rating">★ {{stars}} / 5</span></div><h3><a href="/films/{{film_id}}">{{title}}</a></h3><p>{{body}}</p><a class="text-link" href="/films/{{film_id}}#review">Edit review ↗</a></article>{{/entries}}</div>
+{{^entries}}<div class="empty"><h2>Your journal is empty</h2><p>Rate a film and write a review on its detail page to start your journal.</p><a class="button dark" href="/">Find a film →</a></div>{{/entries}}{{>foot}}

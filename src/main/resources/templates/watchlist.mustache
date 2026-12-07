@@ -1,0 +1,6 @@
+{{>head}}<div class="section-head page-head"><div><p class="kicker ink">Viewing list</p><h1>My watchlist</h1></div><span class="meta">{{count}} saved</span></div>
+<div class="list">{{#entries}}<article class="watch-row">{{#artwork}}<a class="thumb" href="/films/{{film_id}}"><img src="/art/film-{{film_id}}.jpg" alt=""></a>{{/artwork}}
+<div class="watch-name"><span class="meta">{{#release_year}}{{release_year}}{{/release_year}}{{#minutes}} · {{minutes}} min{{/minutes}}</span><h3><a href="/films/{{film_id}}">{{title}}</a></h3><small>Saved {{added}}</small></div><span class="status {{#watched}}done{{/watched}}">{{watch_status}}</span>
+<div class="row-actions"><form method="post" action="/watchlist/{{film_id}}/status">{{>token}}<input type="hidden" name="status" value="{{#watched}}Planned{{/watched}}{{^watched}}Watched{{/watched}}"><button class="button outline compact">{{#watched}}Mark planned{{/watched}}{{^watched}}Mark watched{{/watched}}</button></form>
+<form method="post" action="/watchlist/{{film_id}}/remove">{{>token}}<button class="quiet">Remove</button></form></div></article>{{/entries}}</div>
+{{^entries}}<div class="empty"><h2>Your watchlist is empty</h2><p>Open a film and choose “Add to watchlist” to save it here.</p><a href="/" class="button dark">Find a film →</a></div>{{/entries}}{{>foot}}

@@ -1,0 +1,31 @@
+Movie Watchlist and Review Tracker
+Credentials and session handling
+
+Registration validates the username and requires a password of at least ten
+characters. The server enforces BCrypt's 72-byte UTF-8 input limit and rejects
+embedded NUL characters. Spring Security Crypto's BCryptPasswordEncoder uses
+a work factor of 12 and generates a new random salt for each password. MySQL
+stores the resulting 60-character BCrypt string in account.password_hash. The
+encoding includes the version, work factor, salt and derived digest.
+
+At login the server fetches the account by username using a JDBC prepared
+statement. BCryptPasswordEncoder.matches evaluates the submitted password
+against the stored encoding. Unknown usernames go through a dummy BCrypt
+comparison for ordinary-length input. A failed login gives a generic error.
+A unique database constraint resolves concurrent registrations of the same
+username. The plaintext pairs in readme.txt are published local demo logins.
+The Kaggle viewer IDs have no application credentials.
+
+Successful authentication rotates the servlet session ID and the CSRF token.
+The session contains the member ID and username. The HttpOnly session cookie
+uses SameSite=Lax and sessions expire after 30 idle minutes. Logout invalidates
+the session. POST requests require a session-bound random token. The current
+member ID supplies the ownership parameter in watchlist and review writes.
+Mustache escapes submitted text on display.
+
+Spring JdbcTemplate binds values to JDBC prepared statements. The queries.sql
+resource supplies the SQL text. The application uses a dedicated local MySQL
+account with read privileges on the catalog, select/insert on accounts and
+CRUD on reviews and watchlist entries. The web server binds to loopback for
+the classroom demonstration over HTTP. The optional Gemini API key belongs in
+the server environment; it is never rendered into the user interface.

@@ -1,0 +1,20 @@
+{{>head}}<a class="back" href="/">← Film catalog</a>
+{{#film}}<section class="film-intro">
+{{#artwork}}<img class="detail-poster" src="/art/film-{{film_id}}.jpg" alt="Archival artwork for {{title}}">{{/artwork}}
+<div><p class="kicker ink">{{#genres}}{{genres}}{{/genres}}{{^genres}}Film{{/genres}}</p>
+<h1>{{title}}</h1><p class="meta">{{#release_year}}{{release_year}}{{/release_year}}{{#minutes}} <b>·</b> {{minutes}} min{{/minutes}}{{#directors}} <b>·</b> Directed by {{directors}}{{/directors}}</p>
+{{#synopsis}}<p class="synopsis">{{synopsis}}</p>{{/synopsis}}
+<div class="metrics"><div><strong>{{#lens_score}}{{lens_score}}{{/lens_score}}{{^lens_score}}—{{/lens_score}}</strong><span>MovieLens · {{lens_votes}} ratings</span></div>
+<div><strong>{{score}}</strong><span>Community · {{votes}} reviews</span></div></div>
+{{#viewer}}{{#saved}}<a href="/watchlist" class="button outline">✓ In your watchlist</a>{{/saved}}{{^saved}}<form action="/films/{{film_id}}/save" method="post">{{>token}}<button class="button dark">+ Add to watchlist</button></form>{{/saved}}{{/viewer}}
+{{^viewer}}<a href="/login?next=/films/{{film_id}}" class="button dark">Sign in to save or review</a>{{/viewer}}</div></section>
+{{/film}}
+<div class="detail-columns"><section><h2>Recent reviews</h2>
+{{#reviews}}<article class="review"><div class="review-top"><strong>@{{username}}</strong><span class="rating">★ {{stars}} / 5</span></div><p>{{body}}</p><small>{{reviewed}}</small></article>{{/reviews}}
+{{^reviews}}<p class="empty">This film is waiting for its first written review.</p>{{/reviews}}</section>
+<aside>{{#viewer}}<section id="review" class="editor"><h2>Your review</h2>{{#film}}<form method="post" action="/films/{{film_id}}/review/{{#hasReview}}edit{{/hasReview}}{{^hasReview}}create{{/hasReview}}">{{>token}}
+<label for="stars">Rating</label><select id="stars" required name="stars"><option value="">Choose a rating</option>{{#starsList}}<option value="{{value}}" {{#selected}}selected{{/selected}}>{{value}} / 5</option>{{/starsList}}</select>
+<label>Review<textarea required maxlength="1000" name="body" rows="5">{{reviewText}}</textarea></label>
+<button class="button dark">{{#hasReview}}Save changes{{/hasReview}}{{^hasReview}}Publish review{{/hasReview}}</button></form>
+{{#hasReview}}<details class="delete"><summary>Delete review</summary><form method="post" action="/films/{{film_id}}/review/delete">{{>token}}<button class="quiet danger">Confirm deletion</button></form></details>{{/hasReview}}{{/film}}</section>{{/viewer}}
+{{#hasSimilar}}<section class="related"><h2>Also liked</h2><p>From MovieLens viewers who rated this film at least four stars.</p>{{#similar}}<a href="/films/{{film_id}}"><strong>{{title}}</strong><small>{{shared}} shared viewers ↗</small></a>{{/similar}}</section>{{/hasSimilar}}</aside></div>{{>foot}}

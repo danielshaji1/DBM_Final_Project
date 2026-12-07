@@ -1,0 +1,4 @@
+{{>head}}<div class="page-head"><p class="kicker ink">Latest reviews</p><h1>Community</h1></div>
+<div class="review-grid">{{#entries}}<article class="review tile"><div class="review-top"><strong>@{{username}}</strong><span class="rating">★ {{stars}} / 5</span></div>
+<h3><a href="/films/{{film_id}}">{{title}}</a></h3><p>{{body}}</p><small>{{reviewed}}</small></article>{{/entries}}</div>
+{{^entries}}<p class="empty">No reviews on this page.</p>{{/entries}}{{>pager}}{{>foot}}

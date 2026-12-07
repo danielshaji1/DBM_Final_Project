@@ -1,0 +1,13 @@
+target/
+.DS_Store
+.idea/
+.vscode/
+*.iml
+
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.log
+

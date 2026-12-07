@@ -1,0 +1,7 @@
+{{>head}}<section class="account"><p class="kicker ink">Member access</p><h1>{{pageTitle}}</h1>
+{{#error}}<p class="notice" role="alert">{{error}}</p>{{/error}}
+<form method="post" action="{{#signup}}/signup{{/signup}}{{^signup}}/login{{/signup}}">{{>token}}<input type="hidden" name="next" value="{{next}}">
+<label>Username<input name="username" value="{{#enteredName}}{{enteredName}}{{/enteredName}}" required maxlength="32" autocomplete="username"></label>
+<label>Password<input type="password" name="password" required {{#signup}}minlength="10" autocomplete="new-password"{{/signup}}{{^signup}}autocomplete="current-password"{{/signup}}></label>
+{{#signup}}<small>Use 3–32 letters, digits or underscores for your username. Passwords must be at least 10 characters and at most 72 UTF-8 bytes.</small>{{/signup}}
+<button class="button dark">{{pageTitle}} →</button></form><p>{{#signup}}Already a member? <a class="text-link" href="/login?next={{next}}">Sign in</a>{{/signup}}{{^signup}}New to Movie? <a class="text-link" href="/signup?next={{next}}">Create an account</a>{{/signup}}</p></section>{{>foot}}

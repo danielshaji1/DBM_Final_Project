@@ -1,0 +1,73 @@
+MOVIE WATCHLIST AND REVIEW TRACKER
+Index measurements
+
+MySQL 8.1.0 / InnoDB, class Docker container mysql-server-x370.
+A separate schema received the complete data.sql snapshot, including 1,200 reviews,
+120 accounts, 9,742 films and 100,836 MovieLens ratings. The baseline retained all
+primary, unique and foreign-key indexes in ddl.sql. Only the two secondary indexes
+below were omitted. After the baseline both were created. ANALYZE TABLE review,
+account, film ran before each series. The application database kept its indexes.
+
+Metric: median milliseconds to the last row at the root of EXPLAIN ANALYZE.
+Each query ran 5 warm-ups and 31 measured executions per condition, on one
+connection with the same parameters. These are server iterator times, excluding
+JDBC, HTTP and rendering. Results depend on the machine and buffer state.
+
+CREATE INDEX ix_review_latest ON review (updated_at DESC, member_id DESC, film_id DESC);
+CREATE INDEX ix_review_film_latest ON review (film_id, updated_at DESC, member_id DESC);
+
+community / /community
+SELECT r.film_id, f.title, a.username, r.stars, r.body, DATE_FORMAT(r.updated_at, '%b %e, %Y') AS reviewed
+FROM (SELECT film_id, member_id, stars, body, updated_at FROM review
+      ORDER BY updated_at DESC, member_id DESC, film_id DESC LIMIT 13 OFFSET 0) r
+JOIN film f ON f.film_id = r.film_id JOIN account a ON a.member_id = r.member_id
+ORDER BY r.updated_at DESC, r.member_id DESC, r.film_id DESC;
+Before: 0.6130 ms
+After:  0.0633 ms
+Baseline plan:
+-> Nested loop inner join  (cost=143 rows=13) (actual time=0.597..0.62 rows=13 loops=1)
+    -> Nested loop inner join  (cost=139 rows=13) (actual time=0.595..0.608 rows=13 loops=1)
+        -> Sort: r.updated_at DESC, r.member_id DESC, r.film_id DESC  (cost=134..134 rows=13) (actual time=0.592..0.593 rows=13 loops=1)
+            -> Table scan on r  (cost=126..128 rows=13) (actual time=0.585..0.587 rows=13 loops=1)
+                -> Materialize  (cost=126..126 rows=13) (actual time=0.584..0.584 rows=13 loops=1)
+                    -> Limit: 13 row(s)  (cost=124 rows=13) (actual time=0.572..0.574 rows=13 loops=1)
+                        -> Sort: review.updated_at DESC, review.member_id DESC, review.film_id DESC, limit input to 13 row(s) per chunk  (cost=124 rows=1200) (actual time=0.571..0.572 rows=13 loops=1)
+                            -> Table scan on review  (cost=124 rows=1200) (actual time=0.0127..0.34 rows=1200 loops=1)
+        -> Single-row index lookup on a using PRIMARY (member_id=r.member_id)  (cost=0.258 rows=1) (actual time=869e-6..901e-6 rows=1 loops=13)
+    -> Single-row index lookup on f using PRIMARY (film_id=r.film_id)  (cost=0.258 rows=1) (actual time=654e-6..692e-6 rows=1 loops=13)
+Indexed plan:
+-> Nested loop inner join  (cost=19.2 rows=13) (actual time=0.0408..0.0629 rows=13 loops=1)
+    -> Nested loop inner join  (cost=14.7 rows=13) (actual time=0.0395..0.0517 rows=13 loops=1)
+        -> Sort: r.updated_at DESC, r.member_id DESC, r.film_id DESC  (cost=10.1..10.1 rows=13) (actual time=0.0373..0.0384 rows=13 loops=1)
+            -> Table scan on r  (cost=1.56..4.02 rows=13) (actual time=0.0302..0.0322 rows=13 loops=1)
+                -> Materialize  (cost=1.36..1.36 rows=13) (actual time=0.0297..0.0297 rows=13 loops=1)
+                    -> Limit: 13 row(s)  (cost=0.0601 rows=13) (actual time=0.0182..0.0208 rows=13 loops=1)
+                        -> Index scan on review using ix_review_latest  (cost=0.0601 rows=13) (actual time=0.018..0.0197 rows=13 loops=1)
+        -> Single-row index lookup on a using PRIMARY (member_id=r.member_id)  (cost=0.258 rows=1) (actual time=763e-6..798e-6 rows=1 loops=13)
+    -> Single-row index lookup on f using PRIMARY (film_id=r.film_id)  (cost=0.258 rows=1) (actual time=619e-6..657e-6 rows=1 loops=13)
+
+filmReviews / /films/3022
+SELECT a.username, r.stars, r.body, DATE_FORMAT(r.updated_at, '%b %e, %Y') AS reviewed
+FROM (SELECT member_id, stars, body, updated_at FROM review WHERE film_id = 3022
+      ORDER BY updated_at DESC, member_id DESC LIMIT 12) r
+JOIN account a ON a.member_id = r.member_id
+ORDER BY r.updated_at DESC, r.member_id DESC;
+Before: 0.1180 ms
+After:  0.0633 ms
+Baseline plan:
+-> Nested loop inner join  (cost=34.5 rows=12) (actual time=0.132..0.144 rows=12 loops=1)
+    -> Sort: r.updated_at DESC, r.member_id DESC  (cost=30.3..30.3 rows=12) (actual time=0.129..0.13 rows=12 loops=1)
+        -> Table scan on r  (cost=22.4..24.8 rows=12) (actual time=0.122..0.124 rows=12 loops=1)
+            -> Materialize  (cost=22.2..22.2 rows=12) (actual time=0.121..0.121 rows=12 loops=1)
+                -> Limit: 12 row(s)  (cost=21 rows=12) (actual time=0.108..0.11 rows=12 loops=1)
+                    -> Sort: review.updated_at DESC, review.member_id DESC, limit input to 12 row(s) per chunk  (cost=21 rows=82) (actual time=0.107..0.108 rows=12 loops=1)
+                        -> Index lookup on review using ix_review_film (film_id=3022)  (cost=21 rows=82) (actual time=0.0392..0.088 rows=82 loops=1)
+    -> Single-row index lookup on a using PRIMARY (member_id=r.member_id)  (cost=0.258 rows=1) (actual time=889e-6..931e-6 rows=1 loops=12)
+Indexed plan:
+-> Nested loop inner join  (cost=34.5 rows=12) (actual time=0.0571..0.0679 rows=12 loops=1)
+    -> Sort: r.updated_at DESC, r.member_id DESC  (cost=30.3..30.3 rows=12) (actual time=0.0549..0.0559 rows=12 loops=1)
+        -> Table scan on r  (cost=22.4..24.8 rows=12) (actual time=0.0484..0.05 rows=12 loops=1)
+            -> Materialize  (cost=22.2..22.2 rows=12) (actual time=0.0478..0.0478 rows=12 loops=1)
+                -> Limit: 12 row(s)  (cost=21 rows=12) (actual time=0.032..0.0345 rows=12 loops=1)
+                    -> Index lookup on review using ix_review_film_latest (film_id=3022)  (cost=21 rows=82) (actual time=0.0318..0.0333 rows=12 loops=1)
+    -> Single-row index lookup on a using PRIMARY (member_id=r.member_id)  (cost=0.258 rows=1) (actual time=736e-6..771e-6 rows=1 loops=12)

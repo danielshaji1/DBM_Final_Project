@@ -1,0 +1,20 @@
+services:
+  db:
+    image: mysql:8.1.0
+    environment:
+      MYSQL_ROOT_PASSWORD: mysqlpass
+    ports:
+      - "127.0.0.1:33306:3306"
+    volumes:
+      - movie_data:/var/lib/mysql
+      - ./ddl.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./data.sql:/docker-entrypoint-initdb.d/02-data.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysql --protocol=TCP --host=127.0.0.1 --user=root --database=move_watchlist --execute='SELECT film_id FROM film LIMIT 1' > /dev/null"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+      start_period: 10s
+
+volumes:
+  movie_data:
