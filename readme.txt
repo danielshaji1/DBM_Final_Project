@@ -7,8 +7,7 @@ reviews, and discover other films through shared MovieLens rating patterns.
 
 Individual contributions
 Daniel supplied the final-project brief and identified the Kaggle MovieLens
-dataset. The following are proposed credits based on the team's Project 2
-roles. Each member should confirm or correct their entry before submission.
+dataset.
 
 Daniel Shaji — Film scores and review counts. Verify that MovieLens ratings
 and local community reviews produce independent averages and counts.
