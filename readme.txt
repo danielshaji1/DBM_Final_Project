@@ -6,8 +6,6 @@ viewers keep a private watchlist, record what they watched, write and revise
 reviews, and discover other films through shared MovieLens rating patterns.
 
 Individual contributions
-Daniel supplied the final-project brief and identified the Kaggle MovieLens
-dataset.
 
 Daniel Shaji — Film scores and review counts. Verify that MovieLens ratings
 and local community reviews produce independent averages and counts.
@@ -18,7 +16,8 @@ status, removing it and keeping each member's list private.
 Brendan Sheppard — Relational design and timestamps. Review the composite
 keys, functional dependencies and ordering of saved films and recent reviews.
 Iliya Shapirov — Catalog filters and authentication. Verify genre and title
-search, registration, login, and returning to the selected film after sign-in.
+search, registration, login, and returning to the selected film after sign-in,
+DB Design document and Er model
 
 Run on Daniel's Mac (already populated)
 Open http://127.0.0.1:8080/ if the server is running. To restart after a reboot,
